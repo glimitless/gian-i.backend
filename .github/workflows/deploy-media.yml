@@ -1,6 +1,6 @@
-# Publishes src/assets to GitHub Pages (media.gian-i.media).
-# Keeps the backend's URL paths: /images, /videos, /pdfs.
-name: Deploy media to GitHub Pages
+# Publishes src/assets to Cloudflare Pages.
+# URL paths: /images, /videos, /pdfs.
+name: Deploy media to Cloudflare Pages
 
 on:
   push:
@@ -12,8 +12,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -22,9 +20,6 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout assets only
         uses: actions/checkout@v4
@@ -34,17 +29,17 @@ jobs:
       - name: Stage site
         run: |
           mkdir -p _site
-          # Copy each folder only if it exists (e.g. videos were removed from the repo).
+          cp src/assets/_headers src/assets/404.html _site/
+          # Copy each folder only if it exists.
           [ -d src/assets/image ] && cp -r src/assets/image _site/images
           [ -d src/assets/video ] && cp -r src/assets/video _site/videos
           [ -d src/assets/pdf ]   && cp -r src/assets/pdf   _site/pdfs
           true
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v4
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
         with:
-          path: _site
-
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: pages deploy _site --project-name=gian-i-media --branch=main
