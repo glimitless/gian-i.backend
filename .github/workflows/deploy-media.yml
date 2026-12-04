@@ -42,4 +42,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
-          command: pages deploy _site --project-name=gian-i-media --branch=main
+          command: pages deploy _site --project-name=gian-i-media-server --branch=main
